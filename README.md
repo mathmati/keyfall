@@ -7,7 +7,7 @@
 ## Quick Start
 
 ```bash
-git clone https://github.com/YOUR_USER/keyfall.git
+git clone https://github.com/mathmati/keyfall.git
 cd keyfall
 npm install
 npm run dev
