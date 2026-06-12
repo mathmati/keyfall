@@ -7,9 +7,10 @@ dist/
 # generated at build/install from node_modules (@spotify/basic-pitch model, ~904 KB)
 public/model/
 
-# editor / OS
+# editor / OS / tooling
 .DS_Store
 *.log
+.claude/
 
 # local scratch (handoff archive + extraction)
 _extracted/

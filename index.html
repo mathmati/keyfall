@@ -30,7 +30,7 @@
     <button id="btnDemo">Demo song</button>
   </div>
   <div class="row"><button id="btnFindMidi">Find a MIDI ↗ (opens search)</button></div>
-  <input type="file" id="fileInput" accept=".mid,.midi" style="display:none">
+  <input type="file" id="fileInput" accept=".mid,.midi,.mp3,.wav,.m4a,.ogg" style="display:none">
 
   <h3>YOUTUBE PLAY-ALONG</h3>
   <input type="text" id="ytUrl" placeholder="Paste a YouTube link…">
@@ -52,13 +52,37 @@
 
 <div id="start">
   <div class="logo">KEY<b>FALL</b></div>
-  <div class="sub">Notes fall, you catch them on your piano. Plug in a MIDI keyboard or use your computer keys. Drop a <b>.mid</b> file anywhere — or paste a YouTube link in Setup and play along to the real recording.</div>
-  <div class="drop">⇣ &nbsp;drag &amp; drop a MIDI file anywhere</div>
+  <div class="sub">Notes fall, you catch them on your piano. Plug in a MIDI keyboard or use your computer keys. Drop a <b>.mid</b> file or <b>audio file</b> anywhere — or paste a YouTube link in Setup and play along to the real recording.</div>
+  <div class="drop">⇣ &nbsp;drag &amp; drop a MIDI or audio file anywhere</div>
   <div class="row">
     <button id="btnStartDemo">▶ Play the demo (Für Elise)</button>
     <button class="ghost" id="btnStartLoad">Load a MIDI file</button>
   </div>
   <div class="midiState" id="midiState">MIDI: checking…</div>
+</div>
+
+<!-- Transcribe dialog (Basic Pitch audio import) -->
+<div id="transcribeDialog" class="modal-overlay hidden">
+  <div class="modal-panel">
+    <h2 id="transcribeTitle">Transcribing audio…</h2>
+    <div id="transcribeProgress" class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="transcribeFill"></div></div>
+      <div class="progress-label" id="transcribeLabel">Preparing…</div>
+    </div>
+    <div id="transcribeControls" class="hidden">
+      <label>Sensitivity (onset threshold) <span id="sensVal">0.50</span></label>
+      <input type="range" id="sensSl" min="0.2" max="0.8" step="0.01" value="0.5">
+      <label>Note filter (min amplitude) <span id="ampVal">0.40</span></label>
+      <input type="range" id="ampSl" min="0.0" max="1.0" step="0.01" value="0.4">
+      <label>Min note length (frames) <span id="minLenVal">5</span></label>
+      <input type="range" id="minLenSl" min="1" max="20" step="1" value="5">
+      <div class="note-count" id="noteCount">0 notes detected</div>
+      <div class="row">
+        <button id="btnTranscribePlay" class="primary">Play this chart</button>
+        <button id="btnTranscribeCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div id="toast"></div>

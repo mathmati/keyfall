@@ -8,16 +8,22 @@ import { resize, draw, layoutKeys } from './renderer.js';
 import { parseMidi } from './midi-file.js';
 import { initKeyboard, initWebMidi } from './midi-input.js';
 import { loadYt, clearYt } from './youtube.js';
+import { isAudioFile, handleAudioFile, initTranscribeUI } from './transcribe.js';
 
 /* ============================================================ init */
 setLayoutKeysCallback(layoutKeys);
 initKeyboard();
 initWebMidi();
+initTranscribeUI();
 
 /* ============================================================ file handling */
 function handleFile(f) {
+  if (isAudioFile(f.name)) {
+    handleAudioFile(f);
+    return;
+  }
   if (!/\.midi?$/i.test(f.name)) {
-    toast('Drop a .mid or .midi file');
+    toast('Drop a .mid, .midi, or audio file (.mp3, .wav, .m4a, .ogg)');
     return;
   }
   f.arrayBuffer().then((b) => {
