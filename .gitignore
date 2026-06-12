@@ -12,6 +12,7 @@ public/model/
 *.log
 .claude/
 
-# local scratch (handoff archive + extraction)
+# local scratch (handoff archive + extraction + build brief)
 _extracted/
 keyfall-handoff.zip
+CLAUDE-CODE-BRIEF.md
