@@ -67,5 +67,25 @@ canvas#stage{position:fixed; inset:0; z-index:2; display:block}
   border:3px dashed var(--gold); border-radius:18px; background:rgba(255,217,132,.06)}
 body.dragging #dropglow{display:block}
 
+/* Transcribe dialog */
+.modal-overlay{position:fixed; inset:0; z-index:50; display:flex; align-items:center;
+  justify-content:center; background:rgba(10,13,28,.85); backdrop-filter:blur(6px)}
+.modal-overlay.hidden{display:none}
+.modal-panel{background:var(--panel); border:1px solid var(--line); border-radius:16px;
+  padding:24px 28px; width:380px; max-width:90vw; backdrop-filter:blur(8px)}
+.modal-panel h2{font-size:16px; font-weight:800; letter-spacing:.06em; margin-bottom:14px; color:var(--gold)}
+.modal-panel label{font-size:11px; color:var(--dim); display:block; margin-top:10px}
+.modal-panel input[type=range]{width:100%; accent-color:var(--gold); margin-top:2px}
+.modal-panel .row{display:flex; gap:8px; margin-top:14px}
+.modal-panel button{flex:1; background:#161B33; color:var(--ink); border:1px solid var(--line);
+  border-radius:8px; padding:10px 6px; font-size:12px; font-weight:700; cursor:pointer}
+.modal-panel button:hover{border-color:var(--gold)}
+.modal-panel button.primary{background:var(--gold); color:#1a1405; border-color:var(--gold)}
+.progress-wrap{margin:8px 0 14px}
+.progress-bar{height:6px; background:#161B33; border-radius:3px; overflow:hidden}
+.progress-fill{height:100%; width:0%; background:var(--gold); border-radius:3px; transition:width .2s}
+.progress-label{font-size:11px; color:var(--dim); margin-top:4px}
+.note-count{font-size:13px; font-weight:700; color:var(--ink); margin-top:12px; text-align:center}
+
 @media (max-width:640px){ #dock{width:calc(100vw - 24px)} #start .logo{font-size:32px} }
 @media (prefers-reduced-motion:reduce){ #dock{transition:none} }
