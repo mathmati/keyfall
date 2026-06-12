@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# generated at build/install from node_modules (@spotify/basic-pitch model, ~904 KB)
+public/model/
+
+# editor / OS
+.DS_Store
+*.log
+
+# local scratch (handoff archive + extraction)
+_extracted/
+keyfall-handoff.zip

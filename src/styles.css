@@ -1,0 +1,71 @@
+:root{
+  --bg:#0A0D1C; --ink:#EDEAF6; --dim:#8C93B0;
+  --rh:#FFB341; --lh:#3FD4E0; --gold:#FFD984; --miss:#FF5A6E;
+  --panel:rgba(16,20,38,.88); --line:rgba(140,147,176,.22);
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{height:100%; overflow:hidden; background:var(--bg);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink)}
+#ytwrap{position:fixed; inset:0; z-index:0; display:none; pointer-events:none}
+#ytwrap.active{display:block}
+#ytwrap iframe,#ytplayer{width:100%; height:100%}
+#ytdim{position:fixed; inset:0; z-index:1; pointer-events:none; display:none;
+  background:radial-gradient(ellipse at 50% 30%, rgba(10,13,28,.45) 0%, rgba(10,13,28,.82) 70%, rgba(10,13,28,.95) 100%)}
+#ytdim.active{display:block}
+canvas#stage{position:fixed; inset:0; z-index:2; display:block}
+/* HUD */
+#hud{position:fixed; top:0; left:0; right:0; z-index:5; display:flex; align-items:center;
+  gap:18px; padding:10px 16px; pointer-events:none;
+  background:linear-gradient(to bottom, rgba(10,13,28,.85), transparent)}
+#hud .brand{font-weight:800; letter-spacing:.28em; font-size:13px; color:var(--gold)}
+#hud .stat{font-variant-numeric:tabular-nums; font-weight:700; font-size:14px}
+#hud .stat small{display:block; font-weight:600; font-size:9px; letter-spacing:.18em; color:var(--dim)}
+#hud .spacer{flex:1}
+#hud .pill{pointer-events:auto; background:var(--panel); border:1px solid var(--line);
+  color:var(--ink); border-radius:999px; padding:6px 14px; font-size:12px; font-weight:700;
+  letter-spacing:.06em; cursor:pointer}
+#hud .pill:hover{border-color:var(--gold)}
+#hud .pill.on{background:var(--gold); color:#1a1405; border-color:var(--gold)}
+/* Dock */
+#dock{position:fixed; left:12px; bottom:12px; z-index:6; width:300px; background:var(--panel);
+  border:1px solid var(--line); border-radius:14px; padding:14px; backdrop-filter:blur(8px);
+  transition:transform .25s ease, opacity .25s ease}
+#dock.hidden{transform:translateY(20px); opacity:0; pointer-events:none}
+#dock h3{font-size:10px; letter-spacing:.22em; color:var(--dim); margin:10px 0 6px}
+#dock h3:first-child{margin-top:0}
+#dock label{font-size:11px; color:var(--dim); display:block; margin-top:8px}
+#dock input[type=range]{width:100%; accent-color:var(--gold)}
+#dock input[type=text]{width:100%; background:#0D1124; border:1px solid var(--line);
+  color:var(--ink); border-radius:8px; padding:8px 10px; font-size:12px; margin-top:4px}
+#dock .row{display:flex; gap:8px; margin-top:8px}
+#dock button{flex:1; background:#161B33; color:var(--ink); border:1px solid var(--line);
+  border-radius:8px; padding:8px 6px; font-size:11px; font-weight:700; cursor:pointer}
+#dock button:hover{border-color:var(--gold)}
+#dock button.primary{background:var(--gold); color:#1a1405; border-color:var(--gold)}
+#dock .tip{font-size:10px; color:var(--dim); margin-top:6px; line-height:1.4}
+#dockToggle{position:fixed; left:12px; bottom:12px; z-index:7; display:none}
+/* Start overlay */
+#start{position:fixed; inset:0; z-index:10; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:14px; text-align:center;
+  background:radial-gradient(ellipse at 50% 110%, #141A38 0%, var(--bg) 65%)}
+#start.gone{display:none}
+#start .logo{font-size:46px; font-weight:800; letter-spacing:.3em; color:var(--ink); text-indent:.3em}
+#start .logo b{color:var(--gold)}
+#start .sub{color:var(--dim); font-size:14px; max-width:480px; line-height:1.6; padding:0 20px}
+#start .drop{border:1.5px dashed rgba(255,217,132,.45); border-radius:16px; padding:26px 40px;
+  color:var(--gold); font-size:13px; font-weight:600; letter-spacing:.04em}
+#start .row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+#start button{background:var(--gold); color:#1a1405; border:none; border-radius:999px;
+  padding:12px 26px; font-size:14px; font-weight:800; letter-spacing:.04em; cursor:pointer}
+#start button.ghost{background:transparent; color:var(--ink); border:1px solid var(--line)}
+#start .midiState{font-size:11px; color:var(--dim); letter-spacing:.08em}
+#toast{position:fixed; top:64px; left:50%; transform:translateX(-50%); z-index:20;
+  background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 18px;
+  font-size:13px; opacity:0; transition:opacity .3s; pointer-events:none; max-width:80vw; text-align:center}
+#toast.show{opacity:1}
+#dropglow{position:fixed; inset:0; z-index:30; pointer-events:none; display:none;
+  border:3px dashed var(--gold); border-radius:18px; background:rgba(255,217,132,.06)}
+body.dragging #dropglow{display:block}
+
+@media (max-width:640px){ #dock{width:calc(100vw - 24px)} #start .logo{font-size:32px} }
+@media (prefers-reduced-motion:reduce){ #dock{transition:none} }
