@@ -1,0 +1,6 @@
+# Cloudflare Pages config-as-code.
+# Keyfall is a pure static Vite build — no Workers/Functions, no bindings.
+# This just tells Cloudflare where the built site lives; the build command
+# (npm run build) is auto-detected from package.json (Vite preset).
+name = "keyfall"
+pages_build_output_dir = "dist"
