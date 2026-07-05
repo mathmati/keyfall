@@ -8,6 +8,10 @@ import { audio, playTone } from './synth.js';
 export const $ = (id) => document.getElementById(id);
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+// Read once: gates screen shake / drift / heavy motion everywhere.
+export const REDUCED = typeof matchMedia !== 'undefined'
+  && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 let toastT;
 export function toast(msg, ms = 2600) {
   const t = $('toast');
@@ -38,6 +42,12 @@ export const G = {
   parts: [],
   keyGlow: {},
   pressed: {},
+  // --- visual-only state (never read by judging) ---
+  rings: [],     // shockwave rings at the hit line
+  glowCol: {},   // note -> color of the current key glow / lane beam
+  pulse: 0,      // 0..1 hit-line flash envelope, decays in draw()
+  shake: 0,      // screen-shake amplitude in px, decays in draw()
+  endAt: 0,      // performance.now() when the endcard appeared
   yt: {
     player: null,
     ready: false,
@@ -95,6 +105,11 @@ export function resetRun() {
   G.judged = 0;
   G.pops.length = 0;
   G.parts.length = 0;
+  G.rings.length = 0;
+  G.glowCol = {};
+  G.pulse = 0;
+  G.shake = 0;
+  G.endAt = 0;
   G.finished = false;
   for (const o of G.notes) { o.hit = o.missed = o.sounded = false; }
   G.pausedAt = 0;
@@ -150,6 +165,7 @@ export function judgeHit(midi) {
   }
   if (best) {
     best.hit = true;
+    best.hitAt = performance.now(); // visual only: renderer dissolves the block
     G.judged++;
     G.hits++;
     const perfect = bestAbs <= PERFECT;
@@ -157,9 +173,16 @@ export function judgeHit(midi) {
     G.maxCombo = Math.max(G.maxCombo, G.combo);
     const mult = Math.min(4, 1 + Math.floor(G.combo / 10));
     G.score += (perfect ? 100 : 50) * mult;
-    pop(best.n, perfect ? 'PERFECT' : 'GOOD', perfect ? '#FFD984' : '#3FD4E0');
-    burst(best.n, perfect ? '#FFD984' : '#3FD4E0', perfect ? 18 : 10);
+    const col = perfect ? '#FFD984' : '#3FD4E0';
+    pop(best.n, perfect ? 'PERFECT' : 'GOOD', col, perfect ? 'perfect' : 'good');
+    burst(best.n, col, perfect ? 26 : 14);
+    ring(best.n, col, perfect);
     G.keyGlow[best.n] = performance.now() + 260;
+    G.glowCol[best.n] = col;
+    G.pulse = Math.min(1, G.pulse + (perfect ? 0.9 : 0.55));
+    if (!REDUCED && G.combo && G.combo % 10 === 0) {
+      G.shake = G.combo % 50 === 0 ? 7 : 3.5; // multiplier-up / milestone slam
+    }
   }
   updateHud();
 }
@@ -167,15 +190,34 @@ export function judgeHit(midi) {
 export function sweepMisses(t) {
   for (const o of G.notes) {
     if (o.hit || o.missed) continue;
-    if (t - o.t > GOOD) { o.missed = true; G.judged++; G.combo = 0; pop(o.n, 'MISS', '#FF5A6E'); }
+    if (t - o.t > GOOD) { o.missed = true; G.judged++; G.combo = 0; pop(o.n, 'MISS', '#FF5A6E', 'miss'); }
     else if (o.t > t) break;
   }
 }
 
+let _prevCombo = 0, _prevMult = 1;
+function retrigger(el, cls) { // restart a CSS animation
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
 export function updateHud() {
   $('hScore').textContent = G.score.toLocaleString();
-  $('hCombo').textContent = G.combo;
+  const cEl = $('hCombo');
+  cEl.textContent = G.combo;
   $('hAcc').textContent = G.judged ? Math.round(100 * G.hits / G.judged) + '%' : '—';
+  if (G.combo > _prevCombo) retrigger(cEl, 'bump');
+  cEl.classList.toggle('fire', G.combo >= 30);
+  const mult = Math.min(4, 1 + Math.floor(G.combo / 10));
+  const mEl = $('hMult');
+  if (mEl) {
+    mEl.textContent = '×' + mult;
+    mEl.classList.toggle('on', mult > 1);
+    if (mult > _prevMult) retrigger(mEl, 'flare');
+  }
+  _prevCombo = G.combo;
+  _prevMult = mult;
 }
 
 /* ============================================================ visual effects (referenced by renderer) */
@@ -184,24 +226,40 @@ let _laneX = () => 0;
 let _hitY = () => 0;
 export function setLaneHelpers(laneXFn, hitYFn) { _laneX = laneXFn; _hitY = hitYFn; }
 
-export function pop(n, txt, col) {
-  G.pops.push({ x: _laneX(n), y: _hitY() - 60, txt, col, t0: performance.now() });
+export function pop(n, txt, col, kind = '') {
+  G.pops.push({ x: _laneX(n), y: _hitY() - 60, txt, col, kind, t0: performance.now() });
+  if (G.pops.length > 40) G.pops.shift();
 }
 
 export function burst(n, col, cnt) {
   const x = _laneX(n);
   const y = _hitY();
   for (let i = 0; i < cnt; i++) {
-    const a = Math.PI * (1.1 + Math.random() * 0.8);
-    const s = 2 + Math.random() * 4.5;
-    G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2.2, life: 1, col });
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4; // upward fan
+    const s = 1.5 + Math.random() * 5.5;
+    G.parts.push({
+      x: x + (Math.random() - 0.5) * 10, y,
+      vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.5,
+      g: 0.16 + Math.random() * 0.12,       // per-particle gravity
+      r: 1 + Math.random() * 2.2,           // core radius
+      dk: 0.018 + Math.random() * 0.02,     // decay rate
+      spark: Math.random() < 0.3,           // streak vs glow-dot
+      life: 1, col,
+    });
   }
+  if (G.parts.length > 320) G.parts.splice(0, G.parts.length - 320); // hard cap
+}
+
+export function ring(n, col, strong) {
+  G.rings.push({ x: _laneX(n), y: _hitY(), t0: performance.now(), col, strong: !!strong });
+  if (G.rings.length > 24) G.rings.shift();
 }
 
 /* ============================================================ input handler (called from midi-input) */
 export function noteOn(midi, vel) {
   G.pressed[midi] = true;
   G.keyGlow[midi] = performance.now() + 200;
+  G.glowCol[midi] = '#FFD984'; // judgeHit may recolor on a hit
   if (G.mode === 'play') {
     playTone(midi, vel, 0.5);
     if (G.notes.length) judgeHit(midi);
