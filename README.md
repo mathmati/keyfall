@@ -123,3 +123,7 @@ The project has a single vitest test that validates the MIDI parser against a re
 ## License
 
 [MIT](LICENSE)
+
+## Transparency
+
+Built with [Claude Code](https://claude.com/claude-code).
